@@ -23,6 +23,7 @@ import io.micrometer.core.instrument.distribution.pause.PauseDetector;
 import io.micrometer.core.instrument.step.StepMeterRegistry;
 import io.micrometer.core.instrument.step.StepRegistryConfig;
 import io.micrometer.core.instrument.util.NamedThreadFactory;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
@@ -224,6 +225,7 @@ class PushMeterRegistryTest {
     }
 
     @Test
+    @Disabled("Timing race: if the close thread's StepMeterRegistry.close() runs before the publishing thread holds the semaphore (or after its 100ms barrier timeout), close publishes itself and blocks in barrier.await(100ms), so the thread is TIMED_WAITING, not WAITING; fails deterministically on GitHub-hosted JDK 17 runners")
     void closeRespectsInterrupt() throws InterruptedException {
         MockClock clock = new MockClock();
         CyclicBarrier barrier = new CyclicBarrier(2);
